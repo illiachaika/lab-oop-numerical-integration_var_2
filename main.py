@@ -10,7 +10,7 @@ from integrators import (
 
 
 def target_function(x):
-    return math.sin(x**4+2*x**3+x**2)/x
+    return math.sin(x**4+2*x**3+x**2)
 
 
 def main():
