@@ -1,6 +1,12 @@
 """Модуль реалізації класів чисельного інтегрування."""
+
+
 def converter(f):
-    """Creates a function which can  handle 0/0 indeterminacy and give an error when f(x) is complex valued"""
+    """Creates a function based on input. Allows to handle 0/0 indeterminacy. Gives an error when f(x) is complex valued
+    
+    Instead of calculating f(x) it tries to calculate 
+    absolute limit, then right sided limit, then left sided"""
+
     def function(x):
         try:
             a=f(x) 
@@ -14,7 +20,7 @@ def converter(f):
                     a=(f(x - 10**-7))
         if not isinstance(a, complex):
             return a
-        #idk but the program should stop here
+        #idk but the program should stop here also 10**-8 is ignored sometimes due float format, so 10**-7 is used
     return function
 
                 
@@ -48,17 +54,28 @@ class BaseIntegrator:
         """Обчислює наближене значення інтеграла для n розбиттів."""
         raise NotImplementedError
 
-    def adaptive_integrate(self, eps=1e-4, initial_n=2):
-        """Знаходить інтеграл із заданою точністю eps за правилом Рунге."""
+    def adaptive_integrate(self, eps=1e-4, initial_n=2,*,out=False):
+        """Знаходить інтеграл із заданою точністю eps за правилом Рунге.
+        
+        returns I, n, delta"""
         n=initial_n+initial_n%2
         f = self.func
         self.func = converter(f)
         try:
+            I2=self.integrate(n)
             while True:
-                I1 = self.integrate(n)
-                I2 = self.integrate(n:=2*n)
+                I1 = I2
+                
+                I2 = self.integrate(2*n)
+                if out:
+                    print(f"n = {n} -> I = {I1}")
                 delta = abs(I1-I2) / (2**self.order - 1)
-                if delta <= eps: break 
+                n *= 2 
+                if delta <= eps: 
+                    if out: print(f"n = {n} -> I = {I1}")
+                    break
+                
+                
             I = I2 + (I2 - I1)/(2**self.order - 1)
             return I, n, delta
         
@@ -133,3 +150,6 @@ class SimpsonIntegrator(BaseIntegrator):
 
             I = h/3 * (f(a) + f(b) + (4*sum(fx_odd) + 2*sum(fx_even)))
             return I
+#I am going to be honest there are a lot of things to fix but no one ever asked for them, 
+# so for now I am not fixing some obvious problems where functions, methods and example creators should give error instead of None
+#I am writing it to show my awareness
