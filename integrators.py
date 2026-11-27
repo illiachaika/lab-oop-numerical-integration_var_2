@@ -6,7 +6,7 @@ def time_count_decorator(func):
         result=func(*args,**dic)
         finish_time = time.time()
         t=round(finish_time - start, 6)
-        print(f'Iteration time {t}')
+        print(f'Iteration time: {t*1000:.3f} ms')
         return result
     return wrapper
     
@@ -29,6 +29,9 @@ def converter(f):
                     a=(f(x - 10**-7))
         if not isinstance(a, complex):
             return a
+        else: 
+            print("Complex value Error")
+            raise ValueError
         #idk but the program should stop here also 10**-8 is ignored sometimes due float format, so 10**-7 is used
     return function
 
@@ -47,6 +50,7 @@ class BaseIntegrator:
             self.func = func
         else:
             print("Incorrect bounds")
+            raise ValueError
 
     @classmethod
     def from_dict(cls, func, params):
@@ -67,6 +71,10 @@ class BaseIntegrator:
         """Знаходить інтеграл із заданою точністю eps за правилом Рунге.
         
         returns I, n, delta"""
+        if eps<=0:
+            print("eps must be positive (>0)")
+            raise ValueError
+        
         n=initial_n+initial_n%2
         f = self.func
         self.func = converter(f)
@@ -83,8 +91,7 @@ class BaseIntegrator:
                 if delta <= eps: 
                     if out: print(f"n = {n} -> I = {I1}")
                     break
-                
-                
+
             I = I2 + (I2 - I1)/(2**self.order - 1)
             return I, n, delta
         
@@ -152,6 +159,7 @@ class SimpsonIntegrator(BaseIntegrator):
         b = self.b
         if n%2:
             print("n can not be odd")
+            raise ValueError
         else:        
             h = (b - a) / n
             fx_even = (f(a + i*h) for i in range(2,n-1,2))
