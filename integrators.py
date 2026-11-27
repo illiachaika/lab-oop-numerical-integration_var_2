@@ -1,6 +1,15 @@
 """Модуль реалізації класів чисельного інтегрування."""
-
-
+def time_count_decorator(func):
+    def wrapper(*args,**dic):
+        import time
+        start=time.time()
+        result=func(*args,**dic)
+        finish_time = time.time()
+        t=round(finish_time - start, 6)
+        print(f'Iteration time {t}')
+        return result
+    return wrapper
+    
 def converter(f):
     """Creates a function based on input. Allows to handle 0/0 indeterminacy. Gives an error when f(x) is complex valued
     
@@ -53,7 +62,7 @@ class BaseIntegrator:
     def integrate(self, n):
         """Обчислює наближене значення інтеграла для n розбиттів."""
         raise NotImplementedError
-
+    @time_count_decorator
     def adaptive_integrate(self, eps=1e-4, initial_n=2,*,out=False):
         """Знаходить інтеграл із заданою точністю eps за правилом Рунге.
         
