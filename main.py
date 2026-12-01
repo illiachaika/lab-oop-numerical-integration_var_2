@@ -35,7 +35,7 @@ def main():
     print("\n-----------------------------------------------------\n")
     
     for method in integrator_list:
-        print(f"  {method.__str__()}")
+        print(f"  {method}")
         I_m,n_m, delta_m=method.adaptive_integrate(out=True, eps=e)
         print(f'Уточнений результат: {I_m:.7f} (n_min = {n_m}, похибка ≈ {delta_m:.4e})')
         print("\n-----------------------------------------------------\n")
